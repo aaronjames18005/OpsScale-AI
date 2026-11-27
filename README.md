@@ -1,188 +1,54 @@
-<div align="center">
-  <img src="Public/Logo.png" width="80" />
-  <h1>OpsScale AI</h1>
-  <p><strong>AI-Powered Deployment & Scaling Advisor</strong></p>
+# OpsScale AI
 
-  <p>
-    Automate deployments, optimize cloud costs, and scale your applications intelligently using AI-driven recommendations.
-  </p>
+> Status: Active prototype — frontend demo. This is a React/TypeScript interface prototype, not a production deployment platform.
 
-  <a href="https://ops-scale-ai.vercel.app" target="_blank">
-    🚀 Live Demo
-  </a>
-</div>
+OpsScale AI explores how a deployment and infrastructure planning workflow could look. The prototype includes landing, authentication, onboarding, dashboard, project, monitoring, pipeline, AI advisor, documentation, feature, and script-generation screens. AI interactions are implemented in `services/geminiService.ts`; `services/mockBackend.ts` provides mock data where no backend is configured.
 
----
+## Live demo
 
-## 📌 Overview
+[View the deployed prototype](https://ops-scale-ai.vercel.app)
 
-**OpsScale AI** is a modern DevOps productivity platform that helps developers deploy, monitor, and scale their applications using AI-powered insights.
+## Architecture
 
-It unifies:
-
-- 🔧 **CI/CD pipelines**  
-- 📊 **Infrastructure monitoring**  
-- 🤖 **AI scaling recommendations**  
-- ⚙️ **Deployment pipeline visualization**  
-- 🧱 **Infrastructure-as-Code generation** (Dockerfile, GitHub Actions, Terraform, Kubernetes Manifests)  
-
-All inside a clean, dark, cloud-native dashboard built with **React + TypeScript + Vite**.
-
----
-
-## ✨ Features
-
-### 💠 Intelligent Scaling Advisor
-- Detects CPU/memory usage trends  
-- Suggests scale-in/out strategies  
-- Provides cost-saving optimization tips  
-- Auto-generates scaling rules
-
-### 🚀 CI/CD Pipeline Viewer
-- Visual timeline of build → test → deploy stages  
-- Realistic logs viewer  
-- “Simulate Failure” mode  
-- Trigger deployments manually
-
-### 🔍 Monitoring Dashboard
-- CPU / Memory trend graphs  
-- Request latency analysis  
-- Auto-scaling events timeline  
-- Real-time "Live" indicators
-
-### 🏗 Script Generator
-Generate production-ready IaC scripts using Gemini AI:
-- Dockerfile
-- GitHub Actions workflow
-- Terraform AWS config
-- Kubernetes Deployment / Service YAML
-
-### 🗂 Project Workspace
-- Multiple projects  
-- Connect repos & cloud providers  
-- Region-based deployment settings  
-- Per-project scaling limits
-
----
-
-## 🖥️ UI Preview
-
-<p align="center">
-  <img src="Public/Screenshots/Landing Page.png" width="85%" />
-</p>
-
-<p align="center">
-  <img src="Public/Screenshots/Login Page.png" width="85%" />
-</p>
-
-<p align="center">
-  <img src="Public/Screenshots/Overview.png" width="85%" />
-</p>
-
-<p align="center">
-  <img src="Public/Screenshots/Monitoring.png" width="85%" />
-</p>
-
-<p align="center">
-  <img src="Public/Screenshots/CI:CD Pipeline.png" width="85%" />
-</p>
-
-<p align="center">
-  <img src="Public/Screenshots/AI Advisor.png" width="85%" />
-</p>
-
-<p align="center">
-  <img src="Public/Screenshots/Script Gen.png" width="85%" />
-</p>
-
-<p align="center">
-  <img src="Public/Screenshots/Settings.png" width="85%" />
-</p>
-
-<p align="center">
-  <img src="Public/Screenshots/Settings(1).png" width="85%" />
-</p>
-
-
-## 🛠 Tech Stack
-
-### **Frontend**
-- React (TypeScript)
-- Vite
-- TailwindCSS
-- Zustand *(if used)*
-- Chart.js / Recharts *(for monitoring graphs)*
-
-### **AI**
-- Google Gemini API
-- Prompt-engineered recommendations
-- Structured outputs for:
-  - Scaling guidance
-  - Cost optimization
-  - Infrastructure selection
-
-### **Deployment**
-- Vercel
-
-### **State & Data**
-- Local state + mock project data
-- Placeholder for backend integration (future update)
-
----
-
-## 🧱 Folder Structure
-
-```bash
-src/
- ├─ components/
- │   ├─ dashboard/
- │   ├─ monitoring/
- │   ├─ pipeline/
- │   ├─ ai-advisor/
- │   └─ script-gen/
- ├─ services/
- │   └─ geminiService.ts
- ├─ types.ts
- ├─ App.tsx
- └─ main.tsx
+```mermaid
+flowchart LR
+  User --> ViteApp[Vite + React UI]
+  ViteApp --> Router[React Router pages]
+  Router --> Advisor[AI advisor view]
+  Router --> Scripts[Script generator]
+  Advisor --> Gemini[Gemini API service]
+  Scripts --> Gemini
+  Router --> Mock[Mock backend data]
 ```
 
-## ⚙️ Environment Variables
+## Features
 
-Create a **`.env.local`** file in the project root:
+- Landing, sign-in, sign-up, and password-recovery screens
+- Project selection and new-project workflow
+- Dashboard, monitoring, and CI/CD pipeline views
+- AI advisor and deployment script generation concepts
+- responsive Tailwind-based interface components
+
+## Getting started
 
 ```bash
-VITE_GEMINI_API_KEY=your_key_here
-```
-
-⚠️ Never commit this file.
-It contains sensitive API keys and must remain private.
-
-🧪 Running Locally
-```bash
-git clone https://github.com/aaronjames18005/OpsScale-AI.git
-cd OpsScale-AI
 npm install
 npm run dev
 ```
 
-Then open:
-```bash
-http://localhost:5173
-```
+Configure Gemini access with the environment variables named in `vite.config.ts`. Do not commit real keys.
 
-## 🧭 Roadmap
-- Real backend with user authentication
-- Live CloudWatch / Datadog metrics ingestion
-- Real CI/CD pipeline parsing
-- Cloud cost estimation dashboard
-- Team collaboration (roles, permissions)
-- Infrastructure drift detection
-- AI-powered troubleshooting for errors & logs
+## Screenshots
 
-## 🧑‍💻 Author
+![Landing page](Public/Screenshots/Landing%20Page.png)
+![Overview](Public/Screenshots/Overview.png)
+![Monitoring](Public/Screenshots/Monitoring.png)
+![AI advisor](Public/Screenshots/AI%20Advisor.png)
+![CI/CD pipeline](Public/Screenshots/CI%3ACD%20Pipeline.png)
+![Script generator](Public/Screenshots/Script%20Gen.png)
 
-Aaron James
-- <a href="https://www.instagram.com/avtracks?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank"> Instagram </a>
-- <a href="" target="_blank"> Portfolio </a>
-- <a href="https://www.linkedin.com/in/aaron-james-9703a6388/" target="_blank">LinkedIn </a>
+## Repository scope
+
+This repository contains the frontend prototype and a duplicate `vite-project/` scaffold that is being removed. It does not include a production backend, deployment orchestrator, or live infrastructure controls.
+
+Built by [Aaron James](https://www.linkedin.com/in/aaron-james-9703a6388/).
