@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller.js';
 import { AuthGuard } from './auth.guard.js';
 import { PrismaService } from './prisma.service.js';
+import { AwsDiscoveryService } from './aws-discovery.service.js';
 
 @Module({
   imports: [
@@ -12,6 +13,6 @@ import { PrismaService } from './prisma.service.js';
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 60 }]),
   ],
   controllers: [AppController],
-  providers: [PrismaService, AuthGuard, { provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [PrismaService, AuthGuard, AwsDiscoveryService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}
