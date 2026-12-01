@@ -1,16 +1,19 @@
 import 'reflect-metadata';
 import 'dotenv/config';
+import { createRequire } from 'node:module';
 import { NestFactory } from '@nestjs/core';
 import cookieParser from 'cookie-parser';
-import * as helmet from 'helmet';
-import type { NextFunction, Request, Response } from 'express';
+import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { AppModule } from './app.module.js';
+
+const require = createRequire(import.meta.url);
+const helmet = require('helmet') as () => RequestHandler;
 
 async function bootstrap() {
   if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) throw new Error('JWT_SECRET must contain at least 32 characters.');
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required.');
   const app = await NestFactory.create(AppModule);
-  app.use(helmet.default());
+  app.use(helmet());
   app.use(cookieParser());
   const webOrigin = process.env.WEB_ORIGIN || 'http://localhost:3000';
   app.enableCors({ origin: webOrigin, credentials: true });
