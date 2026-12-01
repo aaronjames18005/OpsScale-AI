@@ -23,10 +23,8 @@ export interface User {
   id: string;
   name: string;
   email: string;
-  passwordHash?: string; // In real app, never store plain text. Mocking logic.
   avatarUrl?: string;
   createdAt: Date;
-  token?: string; // Simulated JWT
 }
 
 export interface ScalingConfig {
@@ -77,6 +75,7 @@ export interface Project {
   region: string;
   status: 'healthy' | 'warning' | 'critical';
   lastDeployment: string;
+  dataMode?: 'simulated' | 'connected';
   
   // Hydrated fields (in a real API, these might be separate fetches, but we bundle them for UI convenience)
   scalingConfig: ScalingConfig;

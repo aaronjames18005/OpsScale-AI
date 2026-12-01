@@ -32,7 +32,7 @@ export const ScriptGenerator: React.FC = () => {
       <div className="lg:w-1/3 flex flex-col space-y-6">
         <div>
           <h2 className="text-2xl font-bold text-white mb-2">Script Generator</h2>
-          <p className="text-slate-400 text-sm">Use Gemini 3 Pro to generate production-ready Infrastructure as Code.</p>
+          <p className="text-slate-400 text-sm">Generate an unvalidated draft. Review and run the relevant format, security and policy checks before use.</p>
         </div>
 
         <div className="bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-6">

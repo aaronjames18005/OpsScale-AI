@@ -1,42 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { MetricPoint } from '../types';
 
 export const Monitoring: React.FC = () => {
-  const [data, setData] = useState<MetricPoint[]>([]);
-
-  // Simulate real-time data
-  useEffect(() => {
-    const generateInitialData = () => {
-      const points: MetricPoint[] = [];
-      const now = new Date();
-      for (let i = 20; i >= 0; i--) {
-        points.push({
-          time: new Date(now.getTime() - i * 60000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-          cpu: 40 + Math.random() * 30,
-          memory: 50 + Math.random() * 20,
-          latency: 30 + Math.random() * 50,
-        });
-      }
-      return points;
-    };
-
-    setData(generateInitialData());
-
-    const interval = setInterval(() => {
-      setData(prev => {
-        const newPoint = {
-          time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-          cpu: 40 + Math.random() * 40, // Simulating some spikes
-          memory: 50 + Math.random() * 25,
-          latency: 30 + Math.random() * 80,
-        };
-        return [...prev.slice(1), newPoint];
-      });
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, []);
+  const [data] = useState<MetricPoint[]>([]);
 
   return (
     <div className="p-8 space-y-8 h-full overflow-y-auto">
@@ -45,9 +12,12 @@ export const Monitoring: React.FC = () => {
         <div className="flex space-x-2">
           <span className="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-sm font-medium flex items-center">
             <span className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>
-            Live
+            Telemetry not connected
           </span>
         </div>
+      </div>
+      <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100">
+        No AWS, Prometheus or OpenTelemetry source is connected. Charts remain empty until observations are collected; this view does not generate sample telemetry.
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -121,27 +91,7 @@ export const Monitoring: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-700">
-              <tr className="hover:bg-slate-700/50 transition-colors">
-                <td className="px-4 py-3">Today, 14:32</td>
-                <td className="px-4 py-3 text-green-400 font-medium">Scale Out</td>
-                <td className="px-4 py-3">web-server-group</td>
-                <td className="px-4 py-3">CPU &gt; 70% for 5m</td>
-                <td className="px-4 py-3">+2 Instances</td>
-              </tr>
-              <tr className="hover:bg-slate-700/50 transition-colors">
-                <td className="px-4 py-3">Today, 09:15</td>
-                <td className="px-4 py-3 text-yellow-400 font-medium">Scale In</td>
-                <td className="px-4 py-3">web-server-group</td>
-                <td className="px-4 py-3">CPU &lt; 30% for 15m</td>
-                <td className="px-4 py-3">-1 Instance</td>
-              </tr>
-              <tr className="hover:bg-slate-700/50 transition-colors">
-                <td className="px-4 py-3">Yesterday, 22:00</td>
-                <td className="px-4 py-3 text-green-400 font-medium">Scale Out</td>
-                <td className="px-4 py-3">worker-node-group</td>
-                <td className="px-4 py-3">Queue Depth &gt; 1000</td>
-                <td className="px-4 py-3">+4 Instances</td>
-              </tr>
+              <tr><td className="px-4 py-8 text-center" colSpan={5}>No scaling events recorded.</td></tr>
             </tbody>
           </table>
         </div>

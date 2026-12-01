@@ -1,24 +1,28 @@
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Save, Github, Cloud, Sliders, AlertTriangle, Trash2 } from 'lucide-react';
 import { Project } from '../types';
+import { AWS_REGIONS } from '../constants/awsRegions';
 
 interface SettingsProps {
   project: Project;
-  onUpdateProject: (project: Project) => void;
+  onUpdateProject: (project: Project) => Promise<void>;
   onDeleteProject: (projectId: string) => void;
 }
 
 export const Settings: React.FC<SettingsProps> = ({ project, onUpdateProject, onDeleteProject }) => {
   const [config, setConfig] = useState(project);
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
-  const handleSave = () => {
+  useEffect(() => { setConfig(project); }, [project]);
+
+  const handleSave = async () => {
     setIsSaving(true);
-    setTimeout(() => {
-      onUpdateProject(config);
-      setIsSaving(false);
-    }, 1000);
+    setSaveError('');
+    try { await onUpdateProject(config); }
+    catch (error) { setSaveError(error instanceof Error ? error.message : 'Could not save settings.'); }
+    finally { setIsSaving(false); }
   };
 
   const handleDelete = () => {
@@ -42,6 +46,7 @@ export const Settings: React.FC<SettingsProps> = ({ project, onUpdateProject, on
           <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
         </button>
       </div>
+      {saveError && <p className="mb-5 text-sm text-red-300" role="alert">{saveError}</p>}
 
       <div className="space-y-8 max-w-4xl">
         {/* Source Control Section */}
@@ -87,22 +92,22 @@ export const Settings: React.FC<SettingsProps> = ({ project, onUpdateProject, on
                 <label className="block text-sm font-medium text-slate-400 mb-2">Provider</label>
                 <select
                   value={config.cloudProvider}
-                  onChange={(e) => setConfig({...config, cloudProvider: e.target.value as any})}
+                  onChange={(e) => setConfig({...config, cloudProvider: e.target.value as Project['cloudProvider']})}
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 >
                   <option value="AWS">Amazon Web Services (AWS)</option>
-                  <option value="GCP">Google Cloud Platform (GCP)</option>
-                  <option value="Azure">Microsoft Azure</option>
+                  {config.cloudProvider !== 'AWS' && <option value={config.cloudProvider} disabled>{config.cloudProvider} (not supported in this milestone)</option>}
                 </select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-400 mb-2">Region</label>
-                <input
-                  type="text"
+                <select
                   value={config.region}
                   onChange={(e) => setConfig({...config, region: e.target.value})}
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                />
+                >
+                  {AWS_REGIONS.map(region => <option key={region} value={region}>{region}</option>)}
+                </select>
               </div>
             </div>
           </div>
@@ -127,13 +132,12 @@ export const Settings: React.FC<SettingsProps> = ({ project, onUpdateProject, on
                     </div>
                     <input 
                       type="range" 
-                      min="1" 
                       max="10" 
                       value={config.scalingConfig.minInstances}
-                      onChange={(e) => setConfig({
-                        ...config, 
-                        scalingConfig: { ...config.scalingConfig, minInstances: parseInt(e.target.value) }
-                      })}
+                      onChange={(e) => {
+                        const minInstances = parseInt(e.target.value, 10);
+                        setConfig({ ...config, scalingConfig: { ...config.scalingConfig, minInstances, maxInstances: Math.max(minInstances, config.scalingConfig.maxInstances) } });
+                      }}
                       className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500"
                     />
                  </div>
@@ -144,8 +148,8 @@ export const Settings: React.FC<SettingsProps> = ({ project, onUpdateProject, on
                     </div>
                     <input 
                       type="range" 
-                      min="1" 
                       max="50" 
+                      min={config.scalingConfig.minInstances}
                       value={config.scalingConfig.maxInstances}
                       onChange={(e) => setConfig({
                         ...config, 
@@ -166,8 +170,8 @@ export const Settings: React.FC<SettingsProps> = ({ project, onUpdateProject, on
                     </div>
                     <input 
                       type="range" 
-                      min="10" 
                       max="95" 
+                      min={config.scalingConfig.scaleDownThresholdCPU + 1}
                       value={config.scalingConfig.scaleUpThresholdCPU}
                       onChange={(e) => setConfig({
                         ...config, 
@@ -184,7 +188,7 @@ export const Settings: React.FC<SettingsProps> = ({ project, onUpdateProject, on
                     <input 
                       type="range" 
                       min="5" 
-                      max="50" 
+                      max={Math.min(50, config.scalingConfig.scaleUpThresholdCPU - 1)}
                       value={config.scalingConfig.scaleDownThresholdCPU}
                       onChange={(e) => setConfig({
                         ...config, 
@@ -201,7 +205,7 @@ export const Settings: React.FC<SettingsProps> = ({ project, onUpdateProject, on
                <div>
                  <h4 className="text-sm font-medium text-blue-300">AI Advisor Note</h4>
                  <p className="text-sm text-blue-200/70 mt-1">
-                   Based on historical data, setting Scale Up Threshold to 65% instead of {config.scalingConfig.scaleUpThresholdCPU}% could save approx. $120/mo while maintaining SLAs.
+                 Monitoring is not connected. Cost estimates and threshold recommendations will appear after real workload and pricing data are available.
                  </p>
                </div>
             </div>

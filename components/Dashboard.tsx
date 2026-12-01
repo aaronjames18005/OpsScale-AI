@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Server, AlertTriangle, CheckCircle, ArrowUpRight, ArrowDownRight, Lightbulb, DollarSign, Zap, Check } from 'lucide-react';
+import { Server, AlertTriangle, CheckCircle, Lightbulb, DollarSign, Zap, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { Project } from '../types';
 
 interface DashboardProps {
@@ -10,22 +10,6 @@ interface DashboardProps {
 
 export const Dashboard: React.FC<DashboardProps> = ({ project, onUpdateProject }) => {
   
-  const handleApplyAll = () => {
-    if (!project.recommendations) return;
-    const updatedRecs = project.recommendations.map(rec => 
-      rec.status === 'Pending' ? { ...rec, status: 'Applied' as const } : rec
-    );
-    onUpdateProject({ ...project, recommendations: updatedRecs });
-  };
-
-  const handleApply = (id: string) => {
-    if (!project.recommendations) return;
-    const updatedRecs = project.recommendations.map(rec => 
-      rec.id === id ? { ...rec, status: 'Applied' as const } : rec
-    );
-    onUpdateProject({ ...project, recommendations: updatedRecs });
-  };
-
   const pendingCount = project.recommendations?.filter(r => r.status === 'Pending').length || 0;
 
   return (
@@ -38,43 +22,46 @@ export const Dashboard: React.FC<DashboardProps> = ({ project, onUpdateProject }
           </p>
         </div>
         <div className="flex space-x-2">
-           <span className="text-sm text-slate-500 self-center mr-2">Last updated: Just now</span>
+           <span className="text-sm text-slate-500 self-center mr-2">Telemetry unavailable</span>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard 
           title="Active Instances" 
-          value={Math.floor(project.scalingConfig.minInstances + Math.random() * 2).toString()} 
-          change="+1" 
-          trend="up" 
+          value="—"
+          change="No telemetry"
+          trend="neutral"
           icon={Server} 
           color="blue"
         />
         <StatCard 
           title="Avg Latency" 
-          value="45ms" 
-          change="-12ms" 
-          trend="down" 
+          value="—"
+          change="No telemetry"
+          trend="neutral"
           icon={ActivityIcon} 
           color="green"
         />
         <StatCard 
           title="Error Rate" 
-          value="0.02%" 
-          change="+0.01%" 
-          trend="up" 
+          value="—"
+          change="No telemetry"
+          trend="neutral"
           icon={AlertTriangle} 
           color="yellow"
         />
         <StatCard 
           title="Deployments" 
-          value="156" 
-          change="Today" 
+          value="—"
+          change="No CI provider"
           trend="neutral" 
           icon={CheckCircle} 
           color="purple"
         />
+      </div>
+      <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100">
+        Prototype workspace: infrastructure metrics, deployment history and recommendations below are not connected to a cloud account or execution system.
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -89,14 +76,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ project, onUpdateProject }
                 <span className={`text-xs px-2 py-1 rounded-full ${pendingCount > 0 ? 'bg-blue-500/10 text-blue-400' : 'bg-green-500/10 text-green-400'}`}>
                   {pendingCount} Pending
                 </span>
-                {pendingCount > 0 && (
-                  <button 
-                    onClick={handleApplyAll}
-                    className="text-xs bg-blue-600 hover:bg-blue-500 text-white px-3 py-1 rounded transition-colors shadow-lg shadow-blue-900/20 font-medium"
-                  >
-                    Apply All
-                  </button>
-                )}
              </div>
           </div>
           
@@ -112,31 +91,20 @@ export const Dashboard: React.FC<DashboardProps> = ({ project, onUpdateProject }
                        <div>
                           <div className="flex items-center space-x-2">
                             <h4 className={`text-sm font-bold ${rec.status === 'Applied' ? 'text-slate-500 line-through' : 'text-slate-200'}`}>{rec.title}</h4>
-                            {rec.status === 'Applied' && <span className="text-xs text-green-500 flex items-center"><Check className="w-3 h-3 mr-0.5" /> Applied</span>}
+                            {rec.status === 'Applied' && <span className="text-xs text-amber-300">Demo status (not executed)</span>}
                           </div>
                           <p className="text-xs text-slate-400 mt-1">{rec.description}</p>
                        </div>
                     </div>
                     <div className="text-right">
                        <span className={`block text-xs font-bold mb-2 ${rec.status === 'Applied' ? 'text-slate-600' : 'text-green-400'}`}>{rec.impact}</span>
-                       <button 
-                          onClick={() => handleApply(rec.id)}
-                          disabled={rec.status === 'Applied'}
-                          className={`text-xs px-2 py-1 rounded transition-colors ${
-                            rec.status === 'Applied' 
-                            ? 'bg-transparent text-slate-600 cursor-not-allowed' 
-                            : 'bg-slate-700 hover:bg-slate-600 text-white'
-                          }`}
-                       >
-                          {rec.status === 'Applied' ? 'Done' : 'Apply'}
-                       </button>
                     </div>
                   </div>
                 </div>
               ))
             ) : (
               <div className="text-center py-8 text-slate-500 text-sm">
-                 No new recommendations. Your system is optimized!
+                 No recommendations are available until infrastructure observations are connected.
               </div>
             )}
           </div>
@@ -145,10 +113,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ project, onUpdateProject }
         <div className="bg-slate-800 rounded-xl p-6 border border-slate-700 shadow-lg">
           <h3 className="text-lg font-semibold text-white mb-4">Deployment Status</h3>
           <div className="space-y-6">
-            <DeploymentStatusRow service="Auth Service" version="v2.4.1" status="stable" time="2h ago" />
-            <DeploymentStatusRow service="Payment Gateway" version="v1.2.0" status="deploying" time="Now" />
-            <DeploymentStatusRow service="User API" version="v3.0.1" status="stable" time="1d ago" />
-            <DeploymentStatusRow service="Frontend App" version="v2.3.4" status="rollback" time="3h ago" />
+            <p className="text-sm text-slate-400">No provider is connected, so deployment status is unavailable.</p>
           </div>
         </div>
       </div>

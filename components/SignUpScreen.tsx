@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { ArrowRight, Building2, LockKeyhole, Mail, UserRound } from 'lucide-react';
+import { ArrowRight, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import type { User } from '../types';
 import { Page } from '../types';
 import { Brand, PublicFrame } from './PublicLayout';
+import { authService } from '../services/api';
 
 interface SignUpScreenProps {
   onLogin: (user: User) => void;
@@ -12,32 +13,27 @@ interface SignUpScreenProps {
 export const SignUpScreen: React.FC<SignUpScreenProps> = ({ onLogin, onNavigate }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [company, setCompany] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!name.trim() || !email.trim() || !password.trim()) {
       setError('Add your name, work email, and a password to continue.');
       return;
     }
-    if (password.length < 8) {
-      setError('Use at least 8 characters for the password.');
+    if (password.length < 12) {
+      setError('Use at least 12 characters for the password.');
       return;
     }
-    onLogin({
-      id: `user-${email.toLowerCase()}`,
-      name: name.trim(),
-      email: email.trim(),
-      avatarUrl: name
-        .split(' ')
-        .map((part) => part[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase(),
-      createdAt: new Date(),
-    });
+    setIsSubmitting(true);
+    try {
+      const result = await authService.signup(name.trim(), email.trim(), password);
+      onLogin(result.user);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to create account.');
+    } finally { setIsSubmitting(false); }
   };
 
   return (
@@ -99,21 +95,6 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({ onLogin, onNavigate 
                 </div>
               </div>
               <div className="os-field">
-                <label htmlFor="signup-company">Company</label>
-                <div className="relative">
-                  <Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737a70]" />
-                  <input
-                    id="signup-company"
-                    type="text"
-                    autoComplete="organization"
-                    className="os-input pl-9"
-                    placeholder="Acme Labs"
-                    value={company}
-                    onChange={(event) => setCompany(event.target.value)}
-                  />
-                </div>
-              </div>
-              <div className="os-field">
                 <label htmlFor="signup-password">Password</label>
                 <div className="relative">
                   <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737a70]" />
@@ -122,7 +103,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({ onLogin, onNavigate 
                     type="password"
                     autoComplete="new-password"
                     className="os-input pl-9"
-                    placeholder="At least 8 characters"
+                    placeholder="At least 12 characters"
                     value={password}
                     onChange={(event) => {
                       setPassword(event.target.value);
@@ -145,8 +126,8 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({ onLogin, onNavigate 
                   and access terms.
                 </span>
               </label>
-              <button type="submit" className="os-btn os-btn-primary mt-1 w-full">
-                Create account
+              <button type="submit" disabled={isSubmitting} className="os-btn os-btn-primary mt-1 w-full">
+                {isSubmitting ? 'Creating account…' : 'Create account'}
                 <ArrowRight className="h-4 w-4" />
               </button>
             </form>
