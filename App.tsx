@@ -16,7 +16,7 @@ import { FeaturesPage } from './components/FeaturesPage';
 import { HowItWorksPage } from './components/HowItWorksPage';
 import { DocsPage } from './components/DocsPage';
 import { AppView, User, Project, Page } from './types';
-import { projectService, authService } from './services/mockBackend';
+import { projectService, authService } from './services/api';
 
 const App: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<Page>(Page.LANDING);
@@ -26,6 +26,14 @@ const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<AppView>(AppView.DASHBOARD);
   const [isLoadingProjects, setIsLoadingProjects] = useState(false);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+  const [isRestoringSession, setIsRestoringSession] = useState(true);
+
+  useEffect(() => {
+    authService.me().then(({ user: restored }) => {
+      setUser(restored);
+      setCurrentPage(Page.APP);
+    }).catch(() => {}).finally(() => setIsRestoringSession(false));
+  }, []);
 
   // Fetch projects whenever user changes (logs in)
   useEffect(() => {
@@ -55,6 +63,7 @@ const App: React.FC = () => {
   };
 
   const handleLogout = () => {
+    void authService.logout().catch(() => {});
     setUser(null);
     setSelectedProject(null);
     setDeleteTargetId(null);
@@ -70,13 +79,10 @@ const App: React.FC = () => {
     }
   };
 
-  const handleUpdateProject = (updatedProject: Project) => {
-    // Update local state immediately for UI responsiveness
-    setProjects(projects.map(p => p.id === updatedProject.id ? updatedProject : p));
-    setSelectedProject(updatedProject);
-    
-    // Persist to backend
-    projectService.update(updatedProject);
+  const handleUpdateProject = async (updatedProject: Project) => {
+    const saved = await projectService.update(updatedProject);
+    setProjects(current => current.map(p => p.id === saved.id ? saved : p));
+    setSelectedProject(saved);
   };
   
   const handleDeleteProject = (projectId: string) => {
@@ -85,10 +91,12 @@ const App: React.FC = () => {
 
   const confirmDeleteProject = async () => {
     if (!deleteTargetId) return;
-    await projectService.delete(deleteTargetId);
-    setProjects(current => current.filter(p => p.id !== deleteTargetId));
-    setSelectedProject(null);
-    setDeleteTargetId(null);
+    try {
+      await projectService.delete(deleteTargetId);
+      setProjects(current => current.filter(p => p.id !== deleteTargetId));
+      setSelectedProject(null);
+      setDeleteTargetId(null);
+    } catch (error) { console.error('Project deletion failed', error); }
   };
 
   const renderAppView = () => {
@@ -115,6 +123,8 @@ const App: React.FC = () => {
         return <Dashboard project={selectedProject} onUpdateProject={handleUpdateProject} />;
     }
   };
+
+  if (isRestoringSession) return <div className="os-auth-shell">Checking session…</div>;
 
   // Router Logic
   switch (currentPage) {

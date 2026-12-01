@@ -93,8 +93,8 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onGetStarted, onV
               <span className="text-[#a3a79c]">We&apos;ll handle the deploy.</span>
             </h1>
             <p className="os-body-copy mt-7 text-lg">
-              OpsScale builds your container, runs the pipeline, and recommends runtime limits from live
-              performance data. One dashboard for AWS, GCP, and Azure.
+              A portfolio prototype for secure infrastructure intelligence. It now includes API-backed accounts and
+              persistent project settings; AWS discovery, live telemetry, and deployment execution are planned next.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <button type="button" className="os-btn os-btn-primary" onClick={onGetStarted}>
@@ -111,9 +111,9 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onGetStarted, onV
               </button>
             </div>
             <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-[#2b302a] pt-6">
-              <span className="os-stat-label">Works with</span>
-              <span className="os-mono text-[#a3a79c]">GitHub · GitLab · Bitbucket</span>
-              <span className="os-mono text-[#a3a79c]">AWS · GCP · Azure</span>
+              <span className="os-stat-label">Roadmap</span>
+              <span className="os-mono text-[#a3a79c]">AWS read-only discovery</span>
+              <span className="os-mono text-[#a3a79c]">GitHub Actions ingestion</span>
             </div>
           </div>
 
@@ -122,7 +122,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onGetStarted, onV
               <span className="os-mono text-[#a3a79c]">checkout-api / production</span>
               <span className="os-status">
                 <span className="os-status-dot" aria-hidden="true" />
-                deployed
+                sample data
               </span>
             </div>
             <div className="os-terminal-body">

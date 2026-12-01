@@ -2,7 +2,8 @@
 import React, { useState } from 'react';
 import { Plus, Server, Github, Cloud, Activity, LogOut, Loader2 } from 'lucide-react';
 import { Project, User } from '../types';
-import { projectService } from '../services/mockBackend';
+import { projectService } from '../services/api';
+import { AWS_REGIONS } from '../constants/awsRegions';
 
 interface ProjectSelectionProps {
   user: User;
@@ -17,31 +18,31 @@ export const ProjectSelection: React.FC<ProjectSelectionProps> = ({ user, projec
   const [newProjectName, setNewProjectName] = useState('');
   const [newDescription, setNewDescription] = useState('');
   const [newRepoUrl, setNewRepoUrl] = useState('');
-  const [newCloudProvider, setNewCloudProvider] = useState<'AWS' | 'GCP' | 'Azure'>('AWS');
-  const [newRegion, setNewRegion] = useState('');
+  const [newCloudProvider] = useState<'AWS'>('AWS');
+  const [newRegion, setNewRegion] = useState<string>('us-east-1');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newProjectName) return;
 
     setIsSubmitting(true);
-    await projectService.create(user.id, {
-      name: newProjectName,
-      description: newDescription || 'New project initialized via dashboard',
-      repoUrl: newRepoUrl,
-      cloudProvider: newCloudProvider,
-      region: newRegion || 'us-east-1'
-    });
-    
-    await refreshProjects(); // Refresh the list from 'backend'
-    setIsSubmitting(false);
-    setIsCreating(false);
-    setNewProjectName('');
-    setNewDescription('');
-    setNewRepoUrl('');
-    setNewCloudProvider('AWS');
-    setNewRegion('');
+    setError('');
+    try {
+      await projectService.create(user.id, {
+        name: newProjectName,
+        description: newDescription || '',
+        repoUrl: newRepoUrl,
+        cloudProvider: newCloudProvider,
+        region: newRegion || 'us-east-1'
+      });
+      await refreshProjects();
+      setIsCreating(false);
+      setNewProjectName(''); setNewDescription(''); setNewRepoUrl(''); setNewRegion('us-east-1');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Project could not be saved.');
+    } finally { setIsSubmitting(false); }
   };
 
   if (isCreating) {
@@ -49,6 +50,7 @@ export const ProjectSelection: React.FC<ProjectSelectionProps> = ({ user, projec
       <div className="min-h-screen bg-slate-950 p-4 flex items-center justify-center">
         <div className="bg-slate-900 p-8 rounded-2xl border border-slate-800 max-w-md w-full shadow-2xl">
           <h2 className="text-2xl font-bold text-white mb-6">Create New Project</h2>
+          {error && <p role="alert" className="mb-4 text-sm text-red-300">{error}</p>}
           <form onSubmit={handleCreateProject} className="space-y-6">
              <div>
                 <label className="block text-sm font-medium text-slate-300 mb-2">Project Name</label>
@@ -87,23 +89,20 @@ export const ProjectSelection: React.FC<ProjectSelectionProps> = ({ user, projec
                     <label className="block text-sm font-medium text-slate-300 mb-2">Cloud Provider</label>
                     <select 
                        value={newCloudProvider}
-                       onChange={e => setNewCloudProvider(e.target.value as any)}
                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-blue-500 outline-none"
                     >
                        <option value="AWS">AWS</option>
-                       <option value="GCP">GCP</option>
-                       <option value="Azure">Azure</option>
                     </select>
                  </div>
                  <div>
                     <label className="block text-sm font-medium text-slate-300 mb-2">Region</label>
-                    <input 
-                       type="text"
+                    <select
                        value={newRegion}
                        onChange={e => setNewRegion(e.target.value)}
                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-blue-500 outline-none"
-                       placeholder="us-east-1"
-                    />
+                    >
+                       {AWS_REGIONS.map(region => <option key={region} value={region}>{region}</option>)}
+                    </select>
                  </div>
              </div>
              <div className="flex gap-4 pt-2">
@@ -143,7 +142,9 @@ export const ProjectSelection: React.FC<ProjectSelectionProps> = ({ user, projec
           </div>
           <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-3 px-4 py-2 bg-slate-900 rounded-full border border-slate-800">
-              <img src={user.avatarUrl} alt={user.name} className="w-8 h-8 rounded-full" />
+              <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full bg-[#2b302a] text-xs font-semibold text-[#c2d98a]">
+                {user.avatarUrl || user.name.slice(0, 2).toUpperCase()}
+              </span>
               <span className="text-slate-200 font-medium">{user.name}</span>
             </div>
             <button 
@@ -159,6 +160,9 @@ export const ProjectSelection: React.FC<ProjectSelectionProps> = ({ user, projec
         <div className="mb-8">
           <h2 className="text-3xl font-bold text-white mb-2">Your Projects</h2>
           <p className="text-slate-400">Manage your connected applications and scaling configurations.</p>
+        </div>
+        <div className="mb-6 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100">
+          Prototype mode: project records are stored by the API, but infrastructure discovery, monitoring and deployments are not connected yet.
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

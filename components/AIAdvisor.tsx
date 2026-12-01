@@ -16,7 +16,7 @@ export const AIAdvisor: React.FC<AIAdvisorProps> = ({ project }) => {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'model',
-      text: `Hello! I'm your scaling advisor for **${project.name}**. I have access to your ${project.cloudProvider} configuration in ${project.region}. How can I help optimize your deployment today?`,
+      text: `Hello. I can use the stored settings for **${project.name}** and any context you provide. No cloud account or live telemetry is connected, so I will separate supplied facts from assumptions.`,
       timestamp: new Date(),
     },
   ]);
@@ -27,7 +27,7 @@ export const AIAdvisor: React.FC<AIAdvisorProps> = ({ project }) => {
   useEffect(() => {
     setMessages([{
       role: 'model',
-      text: `Hello! I'm your scaling advisor for **${project.name}**. I have access to your ${project.cloudProvider} configuration in ${project.region}. How can I help optimize your deployment today?`,
+      text: `Hello. I can use the stored settings for **${project.name}** and any context you provide. No cloud account or live telemetry is connected, so I will separate supplied facts from assumptions.`,
       timestamp: new Date(),
     }]);
     setContext('');
@@ -68,7 +68,6 @@ export const AIAdvisor: React.FC<AIAdvisorProps> = ({ project }) => {
     `;
 
     const fullContext = `${projectContext}\n\nUser Provided Context (Logs/Metrics):\n${context || "None provided."}`;
-    
     try {
       const responseText = await getScalingAdvice(fullContext, userMessage.text);
 
@@ -206,4 +205,3 @@ export const AIAdvisor: React.FC<AIAdvisorProps> = ({ project }) => {
     </div>
   );
 };
-    

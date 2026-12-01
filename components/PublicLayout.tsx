@@ -101,6 +101,9 @@ export const PublicFrame: React.FC<{ children: React.ReactNode }> = ({ children 
     <a href="#main" className="os-skip-link">
       Skip to content
     </a>
+    <div role="note" className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-center text-xs leading-relaxed text-amber-100">
+      Prototype preview: dashboard figures are illustrative. AWS discovery, live telemetry, CI/CD execution and infrastructure actions are not connected.
+    </div>
     {children}
   </div>
 );

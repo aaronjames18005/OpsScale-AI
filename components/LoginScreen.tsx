@@ -3,7 +3,7 @@ import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 import type { User } from '../types';
 import { Page } from '../types';
 import { Brand, PublicFrame } from './PublicLayout';
-import { authService } from '../services/mockBackend';
+import { authService } from '../services/api';
 
 interface LoginScreenProps {
   onLogin: (user: User) => void;
@@ -15,25 +15,32 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onNavigate })
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!email.trim() || !password.trim()) {
       setError('Enter your email and password to continue.');
       return;
     }
-    onLogin({
-      id: `user-${email.toLowerCase()}`,
-      name: 'Demo Operator',
-      email,
-      avatarUrl: 'DO',
-      createdAt: new Date(),
-    });
+    setIsSubmitting(true);
+    try {
+      const result = await authService.login(email.trim(), password);
+      onLogin(result.user);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to sign in.');
+    } finally { setIsSubmitting(false); }
   };
 
   const handleDemoLogin = async () => {
-    const { user } = await authService.loginAsDemo();
-    onLogin(user);
+    setIsSubmitting(true);
+    setError('');
+    try {
+      const { user } = await authService.loginAsDemo();
+      onLogin(user);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Demo access is unavailable.');
+    } finally { setIsSubmitting(false); }
   };
 
   return (
@@ -111,7 +118,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onNavigate })
                   </button>
                 </div>
               </div>
-              <button type="submit" className="os-btn os-btn-primary mt-1 w-full">
+              <button type="submit" disabled={isSubmitting} className="os-btn os-btn-primary mt-1 w-full">
                 Log in
                 <ArrowRight className="h-4 w-4" />
               </button>
@@ -122,6 +129,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onNavigate })
               type="button"
               className="os-btn os-btn-secondary mt-5 w-full"
               onClick={handleDemoLogin}
+              disabled={isSubmitting}
             >
               Enter demo workspace
             </button>
