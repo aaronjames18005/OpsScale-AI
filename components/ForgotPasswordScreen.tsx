@@ -1,7 +1,7 @@
-
 import React, { useState } from 'react';
-import { Server, ArrowLeft, Mail } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Mail } from 'lucide-react';
 import { Page } from '../types';
+import { Brand, PublicFrame } from './PublicLayout';
 
 interface ForgotPasswordScreenProps {
   onNavigate: (page: Page) => void;
@@ -9,88 +9,72 @@ interface ForgotPasswordScreenProps {
 
 export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({ onNavigate }) => {
   const [email, setEmail] = useState('');
-  const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [sent, setSent] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setTimeout(() => {
-      setSubmitted(true);
-      setLoading(false);
-    }, 1000);
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (email.trim()) setSent(true);
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 p-4">
-      <div className="w-full max-w-md">
-        <div className="flex justify-center mb-8 cursor-pointer" onClick={() => onNavigate(Page.LANDING)}>
-          <div className="bg-blue-600 p-3 rounded-xl shadow-lg shadow-blue-900/30">
-            <Server className="w-8 h-8 text-white" />
+    <PublicFrame>
+      <main id="main" className="os-auth-shell">
+        <div className="w-full max-w-[440px]">
+          <div className="mb-8 flex justify-center">
+            <Brand onNavigate={onNavigate} />
           </div>
-        </div>
-        
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
-          {!submitted ? (
-            <>
-              <div className="text-center mb-8">
-                <h1 className="text-2xl font-bold text-white mb-2">Reset Password</h1>
-                <p className="text-slate-400">Enter your email to receive reset instructions</p>
-              </div>
+          <div className="os-panel os-auth-card">
+            <div className="os-eyebrow">Account recovery</div>
+            <h1 className="os-section-title mt-5 text-3xl">Reset your password</h1>
+            <p className="mt-3 text-sm leading-relaxed text-[#a3a79c]">
+              Enter the email on your workspace. We&apos;ll send a reset link if an account matches it.
+            </p>
 
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-2">Email Address</label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
-                    placeholder="name@company.com"
-                    required
-                  />
+            {sent ? (
+              <div className="mt-8 rounded-lg border border-[#3d4737] bg-[rgba(194,217,138,0.08)] p-4">
+                <div className="os-status">
+                  <span className="os-status-dot" aria-hidden="true" />
+                  request received
                 </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className={`w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 rounded-lg transition-all duration-200 flex items-center justify-center ${loading ? 'opacity-70 cursor-not-allowed' : ''}`}
-                >
-                  {loading ? (
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                  ) : (
-                    'Send Reset Link'
-                  )}
+                <p className="mt-3 text-sm leading-relaxed text-[#d7dccf]">
+                  Check <span className="text-[#c2d98a]">{email}</span> for the next step.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="mt-8 grid gap-5">
+                <div className="os-field">
+                  <label htmlFor="reset-email">Work email</label>
+                  <div className="relative">
+                    <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737a70]" />
+                    <input
+                      id="reset-email"
+                      type="email"
+                      autoComplete="email"
+                      className="os-input pl-9"
+                      placeholder="you@company.com"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                    />
+                  </div>
+                </div>
+                <button type="submit" className="os-btn os-btn-primary mt-1 w-full">
+                  Request reset link
+                  <ArrowRight className="h-4 w-4" />
                 </button>
               </form>
-            </>
-          ) : (
-            <div className="text-center py-4">
-              <div className="w-16 h-16 bg-green-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Mail className="w-8 h-8 text-green-500" />
-              </div>
-              <h2 className="text-xl font-bold text-white mb-2">Check your email</h2>
-              <p className="text-slate-400 mb-6">We've sent a password reset link to <strong>{email}</strong></p>
-              <button 
-                onClick={() => setSubmitted(false)}
-                className="text-sm text-blue-400 hover:text-blue-300"
-              >
-                Try another email
-              </button>
-            </div>
-          )}
+            )}
 
-          <div className="mt-6 text-center">
-            <button 
+            <button
+              type="button"
+              className="os-btn os-btn-quiet mt-6 w-full"
               onClick={() => onNavigate(Page.LOGIN)}
-              className="flex items-center justify-center mx-auto text-slate-400 hover:text-white transition-colors text-sm"
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Login
+              <ArrowLeft className="h-4 w-4" />
+              Back to login
             </button>
           </div>
         </div>
-      </div>
-    </div>
+      </main>
+    </PublicFrame>
   );
 };

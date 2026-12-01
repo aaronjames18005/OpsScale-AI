@@ -3,30 +3,69 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OpsScale AI - Deployment & Scaling Advisor</title>
+    <meta name="theme-color" content="#0b0d0b" />
+    <meta
+      name="description"
+      content="OpsScale builds, deploys, monitors, and right-sizes your services from one operational control plane."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d0b'/%3E%3Cpath d='M18 43V21h28v7H25v4h17v7H25v4z' fill='%23c2d98a'/%3E%3C/svg%3E"
+    />
+    <title>OpsScale AI — deployment and scaling control plane</title>
     <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
-    <style>
-      body {
-        background-color: #0f172a; /* slate-900 */
-        color: #e2e8f0; /* slate-200 */
-      }
-      /* Custom scrollbar for code blocks */
-      ::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
-      }
-      ::-webkit-scrollbar-track {
-        background: #1e293b; 
-      }
-      ::-webkit-scrollbar-thumb {
-        background: #475569; 
-        border-radius: 4px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: #64748b; 
-      }
-    </style>
-  <script type="importmap">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Space Grotesk"', 'sans-serif'],
+              mono: ['"IBM Plex Mono"', 'monospace'],
+            },
+            colors: {
+              slate: {
+                50: '#f4f5f0',
+                100: '#e7eae0',
+                200: '#d7dccf',
+                300: '#c5cabc',
+                400: '#a3a79c',
+                500: '#737a70',
+                600: '#565d55',
+                700: '#3b423a',
+                800: '#242922',
+                900: '#141714',
+                950: '#0b0d0b',
+              },
+              blue: {
+                50: '#f3f8e7',
+                100: '#e3efc3',
+                200: '#d2e39d',
+                300: '#c2d98a',
+                400: '#b5d06e',
+                500: '#a7c45d',
+                600: '#91aa4e',
+                700: '#71883c',
+                800: '#526530',
+                900: '#2f3c20',
+                950: '#1a2412',
+              },
+              indigo: {
+                500: '#8fa64b',
+                600: '#78933c',
+                700: '#607832',
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <script type="importmap">
 {
   "imports": {
     "react": "https://aistudiocdn.com/react@^19.2.0",

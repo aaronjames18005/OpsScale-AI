@@ -25,6 +25,7 @@ const App: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [currentView, setCurrentView] = useState<AppView>(AppView.DASHBOARD);
   const [isLoadingProjects, setIsLoadingProjects] = useState(false);
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
   // Fetch projects whenever user changes (logs in)
   useEffect(() => {
@@ -56,6 +57,7 @@ const App: React.FC = () => {
   const handleLogout = () => {
     setUser(null);
     setSelectedProject(null);
+    setDeleteTargetId(null);
     setCurrentPage(Page.LANDING);
   };
   
@@ -77,12 +79,16 @@ const App: React.FC = () => {
     projectService.update(updatedProject);
   };
   
-  const handleDeleteProject = async (projectId: string) => {
-    if (window.confirm("Are you sure you want to delete this project? This action cannot be undone.")) {
-         await projectService.delete(projectId);
-         setProjects(projects.filter(p => p.id !== projectId));
-         setSelectedProject(null);
-    }
+  const handleDeleteProject = (projectId: string) => {
+    setDeleteTargetId(projectId);
+  };
+
+  const confirmDeleteProject = async () => {
+    if (!deleteTargetId) return;
+    await projectService.delete(deleteTargetId);
+    setProjects(current => current.filter(p => p.id !== deleteTargetId));
+    setSelectedProject(null);
+    setDeleteTargetId(null);
   };
 
   const renderAppView = () => {
@@ -113,7 +119,7 @@ const App: React.FC = () => {
   // Router Logic
   switch (currentPage) {
     case Page.LANDING:
-      return <LandingPage onNavigate={setCurrentPage} onViewDemo={handleViewDemo} />;
+      return <LandingPage onNavigate={setCurrentPage} onGetStarted={() => setCurrentPage(Page.SIGNUP)} onViewDemo={handleViewDemo} />;
     case Page.FEATURES:
       return <FeaturesPage onNavigate={setCurrentPage} />;
     case Page.HOW_IT_WORKS:
@@ -141,7 +147,7 @@ const App: React.FC = () => {
         }
 
         return (
-          <div className="flex h-screen bg-slate-900 text-slate-200 font-sans selection:bg-blue-500/30">
+          <div className="os-shell flex h-dvh font-sans text-[#f2f0e7] selection:bg-[#c2d98a]/20">
             <Sidebar 
               currentView={currentView} 
               setCurrentView={setCurrentView} 
@@ -149,18 +155,59 @@ const App: React.FC = () => {
               onSwitchProject={() => setSelectedProject(null)}
               onLogout={handleLogout}
             />
-            <main className="flex-1 overflow-hidden relative flex flex-col bg-slate-900/50">
+            <main className="relative flex flex-1 flex-col overflow-hidden">
               <div className="flex-1 overflow-hidden">
                 {renderAppView()}
               </div>
             </main>
+            {deleteTargetId && (
+              <div
+                className="os-modal-backdrop"
+                onMouseDown={event => {
+                  if (event.target === event.currentTarget) setDeleteTargetId(null);
+                }}
+              >
+                <div className="os-modal" role="dialog" aria-modal="true" aria-labelledby="delete-project-title">
+                  <div className="os-modal-header">
+                    <h2 id="delete-project-title" className="os-modal-title">Delete project</h2>
+                    <button
+                      type="button"
+                      className="os-btn os-btn-sm os-btn-quiet"
+                      onClick={() => setDeleteTargetId(null)}
+                      aria-label="Close dialog"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <div className="os-modal-body">
+                    Delete <strong>{projects.find(p => p.id === deleteTargetId)?.name ?? 'this project'}</strong> and its stored configuration? This cannot be undone.
+                  </div>
+                  <div className="os-modal-actions">
+                    <button
+                      type="button"
+                      className="os-btn os-btn-sm os-btn-secondary"
+                      onClick={() => setDeleteTargetId(null)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className="os-btn os-btn-sm os-modal-danger"
+                      onClick={confirmDeleteProject}
+                    >
+                      Delete project
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         );
       }
       // Fallthrough if no user but page is APP
-      return <LandingPage onNavigate={setCurrentPage} onViewDemo={handleViewDemo} />;
+      return <LandingPage onNavigate={setCurrentPage} onGetStarted={() => setCurrentPage(Page.SIGNUP)} onViewDemo={handleViewDemo} />;
     default:
-      return <LandingPage onNavigate={setCurrentPage} onViewDemo={handleViewDemo} />;
+      return <LandingPage onNavigate={setCurrentPage} onGetStarted={() => setCurrentPage(Page.SIGNUP)} onViewDemo={handleViewDemo} />;
   }
 };
 

@@ -1,8 +1,8 @@
-
 import React, { useState } from 'react';
-import { Server, ArrowRight, Github } from 'lucide-react';
-import { User, Page } from '../types';
-import { authService } from '../services/mockBackend';
+import { ArrowRight, Building2, LockKeyhole, Mail, UserRound } from 'lucide-react';
+import type { User } from '../types';
+import { Page } from '../types';
+import { Brand, PublicFrame } from './PublicLayout';
 
 interface SignUpScreenProps {
   onLogin: (user: User) => void;
@@ -12,114 +12,158 @@ interface SignUpScreenProps {
 export const SignUpScreen: React.FC<SignUpScreenProps> = ({ onLogin, onNavigate }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [company, setCompany] = useState('');
   const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    
-    try {
-      const { user } = await authService.signup(name, email, password);
-      onLogin(user);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!name.trim() || !email.trim() || !password.trim()) {
+      setError('Add your name, work email, and a password to continue.');
+      return;
     }
+    if (password.length < 8) {
+      setError('Use at least 8 characters for the password.');
+      return;
+    }
+    onLogin({
+      id: `user-${email.toLowerCase()}`,
+      name: name.trim(),
+      email: email.trim(),
+      avatarUrl: name
+        .split(' ')
+        .map((part) => part[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase(),
+      createdAt: new Date(),
+    });
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 p-4">
-      <div className="w-full max-w-md">
-        <div className="flex justify-center mb-8 cursor-pointer" onClick={() => onNavigate(Page.LANDING)}>
-          <div className="bg-blue-600 p-3 rounded-xl shadow-lg shadow-blue-900/30">
-            <Server className="w-8 h-8 text-white" />
+    <PublicFrame>
+      <main id="main" className="os-auth-shell">
+        <div className="w-full max-w-[440px]">
+          <div className="mb-8 flex justify-center">
+            <Brand onNavigate={onNavigate} />
           </div>
-        </div>
-        
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
-          <div className="text-center mb-8">
-            <h1 className="text-2xl font-bold text-white mb-2">Create your account</h1>
-            <p className="text-slate-400">Start automating your deployments today</p>
-          </div>
+          <div className="os-panel os-auth-card">
+            <div className="os-eyebrow">New workspace</div>
+            <h1 className="os-section-title mt-5 text-3xl">Create your account</h1>
+            <p className="mt-3 text-sm leading-relaxed text-[#a3a79c]">
+              Set up a project after signup. No credit card is needed for the demo workspace.
+            </p>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Full Name</label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
-                placeholder="John Doe"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Email Address</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
-                placeholder="name@company.com"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
-                placeholder="Create a strong password"
-                required
-              />
-            </div>
+            {error && (
+              <div className="os-alert mt-6" role="alert">
+                <span aria-hidden="true">!</span>
+                <span>{error}</span>
+              </div>
+            )}
 
-            <div className="flex items-center">
-              <input id="terms" type="checkbox" className="w-4 h-4 rounded border-slate-600 bg-slate-800 text-blue-600 focus:ring-blue-500" required />
-              <label htmlFor="terms" className="ml-2 text-sm text-slate-400">
-                I agree to the <a href="#" className="text-blue-400 hover:underline">Terms</a> and <a href="#" className="text-blue-400 hover:underline">Privacy Policy</a>
+            <form onSubmit={handleSubmit} className="mt-8 grid gap-5">
+              <div className="os-field">
+                <label htmlFor="signup-name">Full name</label>
+                <div className="relative">
+                  <UserRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737a70]" />
+                  <input
+                    id="signup-name"
+                    type="text"
+                    autoComplete="name"
+                    className="os-input pl-9"
+                    placeholder="Sam Rivera"
+                    value={name}
+                    onChange={(event) => {
+                      setName(event.target.value);
+                      setError('');
+                    }}
+                  />
+                </div>
+              </div>
+              <div className="os-field">
+                <label htmlFor="signup-email">Work email</label>
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737a70]" />
+                  <input
+                    id="signup-email"
+                    type="email"
+                    autoComplete="email"
+                    className="os-input pl-9"
+                    placeholder="you@company.com"
+                    value={email}
+                    onChange={(event) => {
+                      setEmail(event.target.value);
+                      setError('');
+                    }}
+                  />
+                </div>
+              </div>
+              <div className="os-field">
+                <label htmlFor="signup-company">Company</label>
+                <div className="relative">
+                  <Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737a70]" />
+                  <input
+                    id="signup-company"
+                    type="text"
+                    autoComplete="organization"
+                    className="os-input pl-9"
+                    placeholder="Acme Labs"
+                    value={company}
+                    onChange={(event) => setCompany(event.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="os-field">
+                <label htmlFor="signup-password">Password</label>
+                <div className="relative">
+                  <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737a70]" />
+                  <input
+                    id="signup-password"
+                    type="password"
+                    autoComplete="new-password"
+                    className="os-input pl-9"
+                    placeholder="At least 8 characters"
+                    value={password}
+                    onChange={(event) => {
+                      setPassword(event.target.value);
+                      setError('');
+                    }}
+                  />
+                </div>
+              </div>
+              <label className="flex items-start gap-3 text-sm leading-relaxed text-[#a3a79c]">
+                <input type="checkbox" className="os-checkbox mt-1" required />
+                <span>
+                  I agree to the{' '}
+                  <button
+                    type="button"
+                    className="text-[#c2d98a] hover:underline"
+                    onClick={() => onNavigate(Page.DOCS)}
+                  >
+                    platform documentation
+                  </button>{' '}
+                  and access terms.
+                </span>
               </label>
-            </div>
+              <button type="submit" className="os-btn os-btn-primary mt-1 w-full">
+                Create account
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </form>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className={`w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 rounded-lg transition-all duration-200 flex items-center justify-center ${loading ? 'opacity-70 cursor-not-allowed' : ''}`}
-            >
-              {loading ? (
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-              ) : (
-                <>
-                  Get Started
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </>
-              )}
-            </button>
-          </form>
-
-          <div className="my-6 flex items-center">
-            <div className="flex-1 border-t border-slate-800"></div>
-            <span className="px-4 text-xs text-slate-500 uppercase tracking-wider">Or</span>
-            <div className="flex-1 border-t border-slate-800"></div>
-          </div>
-
-          <button type="button" className="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-medium py-3 rounded-lg transition-colors flex items-center justify-center space-x-2">
-            <Github className="w-5 h-5" />
-            <span>Sign up with GitHub</span>
-          </button>
-
-          <div className="mt-6 text-center">
-            <p className="text-slate-500 text-sm">
-              Already have an account? <button onClick={() => onNavigate(Page.LOGIN)} className="text-blue-400 hover:text-blue-300 font-medium">Log in</button>
+            <p className="mt-7 text-center text-sm text-[#a3a79c]">
+              Already have an account?{' '}
+              <button
+                type="button"
+                className="text-[#c2d98a] hover:underline"
+                onClick={() => onNavigate(Page.LOGIN)}
+              >
+                Log in
+              </button>
             </p>
           </div>
         </div>
-      </div>
-    </div>
+      </main>
+    </PublicFrame>
   );
 };
