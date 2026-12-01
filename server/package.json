@@ -13,6 +13,9 @@
     "test:watch": "NODE_OPTIONS=--experimental-vm-modules jest --watch"
   },
   "dependencies": {
+    "@aws-sdk/client-ec2": "^3.1182.0",
+    "@aws-sdk/client-ecs": "^3.1182.0",
+    "@aws-sdk/client-lambda": "^3.1182.0",
     "@google/genai": "^1.30.0",
     "@nestjs/common": "^11.1.18",
     "@nestjs/core": "^11.1.18",

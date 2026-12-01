@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { AuthGuard } from './auth.guard.js';
 import { PrismaService } from './prisma.service.js';
 import { validateScalingConfig } from './scaling-validation.js';
+import { AwsDiscoveryService } from './aws-discovery.service.js';
 
 const registerSchema = z.object({ name: z.string().trim().min(1).max(80), email: z.string().trim().email().max(254), password: z.string().min(12).max(128) });
 const loginSchema = z.object({ email: z.string().trim().email().max(254), password: z.string().min(1).max(128) });
@@ -55,7 +56,7 @@ type SessionRequest = Request & { user: { sub: string; email: string; sid: strin
 @Injectable()
 @Controller()
 export class AppController {
-  constructor(private readonly db: PrismaService, private readonly jwt: JwtService) {}
+  constructor(private readonly db: PrismaService, private readonly jwt: JwtService, private readonly awsDiscovery: AwsDiscoveryService) {}
 
   private publicUser(user: { id: string; name: string; email: string; createdAt: Date }) {
     return { id: user.id, name: user.name, email: user.email, avatarUrl: user.name.split(/\s+/).map(s => s[0]).join('').slice(0, 2).toUpperCase(), createdAt: user.createdAt };
@@ -119,6 +120,17 @@ export class AppController {
   async projects(@Req() req: SessionRequest) {
     const rows = await this.db.project.findMany({ where: { userId: req.user.sub }, orderBy: { updatedAt: 'desc' } });
     return rows.map(row => row.data);
+  }
+
+  @UseGuards(AuthGuard) @Get('projects/:id/aws/discovery')
+  async discoverAws(@Req() req: SessionRequest, @Req() raw: Request & { params: { id: string } }) {
+    const project = await this.db.project.findFirst({ where: { id: raw.params.id, userId: req.user.sub }, select: { data: true } });
+    if (!project) throw new NotFoundException('Project not found.');
+    const data = project.data as { cloudProvider?: string; region?: string };
+    if (data.cloudProvider !== 'AWS' || !data.region || !supportedAwsRegions.includes(data.region as typeof supportedAwsRegions[number])) {
+      throw new BadRequestException('This project does not have a supported AWS region.');
+    }
+    return this.awsDiscovery.discover(data.region);
   }
 
   @UseGuards(AuthGuard) @Post('projects') @HttpCode(HttpStatus.CREATED)
