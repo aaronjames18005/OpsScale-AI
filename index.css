@@ -381,6 +381,15 @@ a {
   box-shadow: 0 0 0 4px var(--os-accent-soft);
 }
 
+.os-status-muted {
+  color: var(--os-muted);
+}
+
+.os-status-muted .os-status-dot {
+  background: var(--os-muted);
+  box-shadow: none;
+}
+
 .os-terminal {
   overflow: hidden;
 }

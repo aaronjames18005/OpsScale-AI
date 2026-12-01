@@ -99,6 +99,39 @@ export class AppController {
   async demo(@Res({ passthrough: true }) res: Response) {
     if (process.env.DEMO_MODE !== 'true') throw new ServiceUnavailableException('Demo access is disabled.');
     const user = await this.db.user.create({ data: { name: 'Demo Operator', email: `demo-${crypto.randomUUID()}@opsscale.local`, passwordHash: await hash(crypto.randomUUID(), 12) } });
+    const projectId = crypto.randomUUID();
+    const now = new Date().toISOString();
+    await this.db.project.create({
+      data: {
+        id: projectId,
+        userId: user.id,
+        name: 'Demo · Checkout API',
+        data: {
+          id: projectId,
+          userId: user.id,
+          name: 'Demo · Checkout API',
+          description: 'Sample project for exploring OpsScale. No AWS account or repository is connected.',
+          repoUrl: '',
+          cloudProvider: 'AWS',
+          region: 'us-east-1',
+          status: 'warning',
+          lastDeployment: 'Demo only',
+          dataMode: 'simulated',
+          createdAt: now,
+          scalingConfig: {
+            id: crypto.randomUUID(),
+            projectId,
+            targetType: 'EC2',
+            minInstances: 1,
+            maxInstances: 4,
+            scaleUpThresholdCPU: 75,
+            scaleDownThresholdCPU: 25,
+            scaleDownCooldown: 300,
+          },
+          recommendations: [],
+        },
+      },
+    });
     return this.issueSession(user, res);
   }
 

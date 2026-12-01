@@ -89,9 +89,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, setCurrentView, p
           <p className="os-stat-label">Cloud status</p>
           <div className="mt-2 flex items-center justify-between">
             <span className="text-sm font-medium text-[#d7dccf]">{project.cloudProvider}</span>
-            <span className="os-status">
+            <span className="os-status os-status-muted">
               <span className="os-status-dot" aria-hidden="true" />
-              connected
+              not connected
             </span>
           </div>
         </div>

@@ -2,6 +2,17 @@ import React, { useState } from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { MetricPoint } from '../types';
 
+const chartColors = {
+  grid: '#343a32',
+  axis: '#a3a79c',
+  surface: '#141714',
+  surfaceBorder: '#2b302a',
+  text: '#f2f0e7',
+  cpu: '#c2d98a',
+  memory: '#d6ad72',
+  latency: '#91b5a7',
+};
+
 export const Monitoring: React.FC = () => {
   const [data] = useState<MetricPoint[]>([]);
 
@@ -10,8 +21,8 @@ export const Monitoring: React.FC = () => {
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold text-white">System Monitoring</h2>
         <div className="flex space-x-2">
-          <span className="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-sm font-medium flex items-center">
-            <span className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>
+          <span className="px-3 py-1 bg-slate-800 text-slate-400 rounded-full text-sm font-medium flex items-center">
+            <span className="w-2 h-2 bg-slate-500 rounded-full mr-2"></span>
             Telemetry not connected
           </span>
         </div>
@@ -28,24 +39,24 @@ export const Monitoring: React.FC = () => {
               <AreaChart data={data}>
                 <defs>
                   <linearGradient id="colorCpu" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                    <stop offset="5%" stopColor={chartColors.cpu} stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor={chartColors.cpu} stopOpacity={0}/>
                   </linearGradient>
                   <linearGradient id="colorMem" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/>
+                    <stop offset="5%" stopColor={chartColors.memory} stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor={chartColors.memory} stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
-                <XAxis dataKey="time" stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} unit="%" />
+                <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} vertical={false} />
+                <XAxis dataKey="time" stroke={chartColors.axis} fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis stroke={chartColors.axis} fontSize={12} tickLine={false} axisLine={false} unit="%" />
                 <Tooltip 
-                  contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #475569', borderRadius: '8px', color: '#f1f5f9' }}
+                  contentStyle={{ backgroundColor: chartColors.surface, border: `1px solid ${chartColors.surfaceBorder}`, borderRadius: '8px', color: chartColors.text }}
                   itemStyle={{ fontSize: '12px' }}
                 />
                 <Legend wrapperStyle={{ paddingTop: '20px' }} />
-                <Area type="monotone" dataKey="cpu" stroke="#3b82f6" strokeWidth={2} fillOpacity={1} fill="url(#colorCpu)" name="CPU Usage" />
-                <Area type="monotone" dataKey="memory" stroke="#8b5cf6" strokeWidth={2} fillOpacity={1} fill="url(#colorMem)" name="Memory Usage" />
+                <Area type="monotone" dataKey="cpu" stroke={chartColors.cpu} strokeWidth={2} fillOpacity={1} fill="url(#colorCpu)" name="CPU Usage" />
+                <Area type="monotone" dataKey="memory" stroke={chartColors.memory} strokeWidth={2} fillOpacity={1} fill="url(#colorMem)" name="Memory Usage" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -58,19 +69,19 @@ export const Monitoring: React.FC = () => {
               <AreaChart data={data}>
                 <defs>
                   <linearGradient id="colorLat" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                    <stop offset="5%" stopColor={chartColors.latency} stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor={chartColors.latency} stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
-                <XAxis dataKey="time" stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} unit="ms" />
+                <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} vertical={false} />
+                <XAxis dataKey="time" stroke={chartColors.axis} fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis stroke={chartColors.axis} fontSize={12} tickLine={false} axisLine={false} unit="ms" />
                 <Tooltip 
-                  contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #475569', borderRadius: '8px', color: '#f1f5f9' }}
+                  contentStyle={{ backgroundColor: chartColors.surface, border: `1px solid ${chartColors.surfaceBorder}`, borderRadius: '8px', color: chartColors.text }}
                   itemStyle={{ fontSize: '12px' }}
                 />
                 <Legend wrapperStyle={{ paddingTop: '20px' }} />
-                <Area type="monotone" dataKey="latency" stroke="#10b981" strokeWidth={2} fillOpacity={1} fill="url(#colorLat)" name="Latency (ms)" />
+                <Area type="monotone" dataKey="latency" stroke={chartColors.latency} strokeWidth={2} fillOpacity={1} fill="url(#colorLat)" name="Latency (ms)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
