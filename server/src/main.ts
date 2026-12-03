@@ -7,7 +7,7 @@ import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { AppModule } from './app.module.js';
 
 const require = createRequire(import.meta.url);
-const helmet = require('helmet') as () => RequestHandler;
+const helmet = require('helmet').default as () => RequestHandler;
 
 async function bootstrap() {
   if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) throw new Error('JWT_SECRET must contain at least 32 characters.');
